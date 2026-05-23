@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Angelababy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #000;
+            overflow-x: hidden;
+            padding: 60px 20px 80px;
+        }
+        #bg-video{
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -2;
+            filter: blur(12px) brightness(0.6);
+            opacity: 0.7;
+            object-fit: cover;
+        }
+        .bg-layer{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #1a1024, #201b35, #101828, #251c3a);
+            background-size: 400% 400%;
+            animation: bgMove 12s ease infinite;
+            z-index: -1;
+            opacity: 0.5;
+        }
+        @keyframes bgMove {
+            0%{background-position:0% 50%;}
+            50%{background-position:100% 50%;}
+            100%{background-position:0% 50%;}
+        }
+        #particles{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tip{
+            color: #666;
+            font-size: 28px;
+            font-family: "Microsoft Yahei", sans-serif;
+            letter-spacing: 4px;
+            cursor: not-allowed;
+            margin-bottom: 30px;
+            text-shadow: none;
+            transition: all 0.5s ease;
+            z-index: 2;
+            position: relative;
+            text-align: center;
+        }
+        .tip.ready{
+            color: #fff;
+            cursor: pointer;
+            text-shadow: 0 0 8px #ff88aa, 0 0 15px #ff88aa;
+        }
+        .tip.ready:hover {
+            color: #ff88aa;
+            transform: scale(1.08);
+            text-shadow: 0 0 12px #ff88aa, 0 0 20px #ff88aa;
+        }
+        .video-wrap{
+            border:10px solid #ff88aa33;
+            border-radius:15px;
+            padding:0;
+            display:inline-block;
+            line-height:0;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255,136,170,0.3), 
+                        0 0 50px rgba(136,102,255,0.2);
+            z-index: 2;
+            position: relative;
+            max-width: 100%;
+        }
+        .video-wrap img {
+            width: 500px;
+            max-width: 100%;
+            height: 600px;
+            display: block;
+            transition: all 1s ease;
+            opacity: 1;
+            transform: scale(1) translateX(0) translateY(0);
+        }
+        .page-num{
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            font-size: 18px;
+            color: #fff;
+            text-shadow: 0 0 5px #000;
+            z-index: 3;
+            display: none;
+        }
+.img-desc{
+    margin-top: 30px;
+    font-size: 18px;
+    line-height: 1.8;
+    /* 渐变文字核心代码 */
+    background: linear-gradient(45deg,#ff88aa,#ffd1dc,#ffffff);
+    -webkit-background-clip: text;
+    color: transparent;
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px #ff88aa;
+    width: 500px;
+    max-width: 100%;
+    z-index: 2;
+    text-align: center;
+    display: none;
+    position: relative;
+}
+        .love-box{
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        .heart{
+            font-size: 40px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            padding: 10px 20px;
+        }
+        .heart.active{
+            color: #ff4466;
+            transform: scale(1.2);
+        }
+        .love-text{
+            color: #fff;
+            font-size: 14px;
+            margin-top: 8px;
+            text-shadow: 0 0 3px #ff88aa;
+        }
+        .music-box{
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 999;
+            text-align: center;
+            display: none;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 12px;
+        }
+        .music-btn{
+            padding: 5px 14px;
+            background: rgba(255,136,170,0.7);
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        .music-progress{
+            width: 120px;
+            cursor: pointer;
+        }
+        .music-text{
+            color: #fff;
+            font-size: 12px;
+            margin-top: 6px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 3px #ff88aa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="music-box" id="musicBox">
+        <button class="music-btn" id="musicBtn">暂停音乐</button>
+        <input type="range" class="music-progress" id="musicProgress" min="0" max="100" value="0">
+        <div class="music-text">宝宝~音乐很好听，希望你听完哟~</div>
+    </div>
+
+    <video id="bg-video" autoplay loop muted>
+        <source src="5.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-layer"></div>
+    <canvas id="particles"></canvas>
+
+    <div class="tip" id="startText">加载中，请耐心等待哟~</div>
+
+    <div class="video-wrap" id="videoBox" style="display:none;">
+        <img id="pic" src="1.webp" alt="">
+        <div class="page-num" id="pageNum">1/54</div>
+    </div>
+
+    <div id="descText" class="img-desc">
+A→ardor热忱<br>
+N→nicety美好<br>
+G→gentleness温柔<br>
+E→elegance优雅<br>
+L→lucky幸运<br>
+   我不知道你为什么喜欢Angelababy，很美好的名字，“天使宝贝”，所以我试一下做了这个网站，也是帮助我学习一下。<br>
+  之前是我给你了挺多压力的，知道也给你带来了不少困扰，给你说一声对不起，现在我知道你不喜欢这样被压力，所以我还有很多方面要反省。我了解你不少了，因为之前的原因，你很难再相信一个人了；这些都不是问题，那就等时间来帮你验证。我尽力而为，保持初心，永葆真诚。你和其他人不一样，你给了我前所未有的动力，这个我好久之前就想做的，只是都没成功学会。我不纠结你喜不喜欢我了，我只想一直陪着你/
+    </div>
+
+    <div class="love-box" id="loveBox">
+        <div class="heart" id="heart">❤</div>
+        <div class="love-text">点个小心心支持一下呀~</div>
+    </div>
+
+<script>
+let bgMusic;
+const musicBtn = document.getElementById('musicBtn');
+const musicBox = document.getElementById('musicBox');
+const musicProgress = document.getElementById('musicProgress');
+const startText = document.getElementById('startText');
+const bgVideo = document.getElementById('bg-video');
+
+const loveBox = document.getElementById('loveBox');
+const heart = document.getElementById('heart');
+let isLike = false;
+
+// 爱心点击
+function toggleHeart(){
+    isLike = !isLike;
+    heart.classList.toggle('active', isLike);
+}
+heart.addEventListener('click', toggleHeart);
+heart.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    toggleHeart();
+}, {passive:false});
+
+// 粒子
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let w, h, particles = [];
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize',resize);
+class Particle{constructor(x,y){this.x=x;this.y=y;this.r=Math.random()*3+1;this.alpha=1;this.vx=(Math.random()-0.5)*2;this.vy=(Math.random()-0.5)*2;}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,180,220,${this.alpha})`;}update(){this.x+=this.vx;this.y+=this.vy;this.alpha-=0.02;}}
+window.addEventListener('mousemove',e=>{for(let i=0;i<5;i++)particles.push(new Particle(e.clientX,e.clientY));});
+function animate(){ctx.clearRect(0,0,w,h);for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.draw();p.update();if(p.alpha<=0)particles.splice(i,1);}requestAnimationFrame(animate);}
+animate();
+
+// 图片列表
+let box = document.getElementById('videoBox');
+let img = document.getElementById('pic');
+let desc = document.getElementById('descText');
+let pageNum = document.getElementById('pageNum');
+const imgList = [1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56];
+const totalImg = imgList.length;
+
+// 计数：图片 + 音频 + 背景视频
+let loadCount = 0;
+// 总需要等待的资源数量
+const totalNeedLoad = imgList.length + 2;
+
+// 预加载所有图片
+imgList.forEach(item=>{
+    let temp=new Image();
+    temp.src=item+".webp";
+    temp.onload = temp.onerror = function(){
+        loadComplete();
+    }
+});
+
+// 统一加载完成计数
+function loadComplete(){
+    loadCount++;
+    if(loadCount >= totalNeedLoad){
+        startText.innerText = "宝宝~\n点击看Angelababy呀~";
+        startText.classList.add("ready");
+        bindClick();
+    }
+}
+
+// 等待背景视频加载
+bgVideo.addEventListener('canplaythrough', function(){
+    loadComplete();
+});
+
+// 初始化音频
+window.onload = function(){
+    bgMusic = new Audio("6.mp3");
+    bgMusic.loop = true;
+    bgMusic.preload = "auto";
+    bgMusic.oncanplaythrough = function(){
+        loadComplete();
+    };
+};
+
+// 加载完才绑定点击
+function bindClick(){
+    startText.onclick = function(){
+        this.style.display = 'none';
+        box.style.display = 'inline-block';
+        desc.style.display = 'block';
+        loveBox.style.display = 'block';
+        pageNum.style.display = 'block';
+        pageNum.innerText = `${1}/${totalImg}`;
+
+        musicBox.style.display = 'block';
+        bgMusic.play().catch(()=>{});
+
+        bgMusic.ontimeupdate = function(){
+            if(bgMusic.duration){
+                let per = (bgMusic.currentTime / bgMusic.duration) * 100;
+                musicProgress.value = per;
+            }
+        };
+        musicProgress.oninput = function(){
+            if(bgMusic.duration){
+                let time = (musicProgress.value / 100) * bgMusic.duration;
+                bgMusic.currentTime = time;
+            }
+        };
+        musicBtn.onclick = function(){
+            if(bgMusic.paused){
+                bgMusic.play();
+                musicBtn.innerText = "暂停音乐";
+            }else{
+                bgMusic.pause();
+                musicBtn.innerText = "播放音乐";
+            }
+        };
+
+        let num = 0;
+        let effectArr = [{x:0,y:0,scale:0.9,opacity:0},{x:80,y:0,scale:1,opacity:0},{x:0,y:80,scale:1,opacity:0},{x:0,y:0,scale:1.15,opacity:0},{x:-80,y:0,scale:1,opacity:0},{x:0,y:-80,scale:1,opacity:0},{x:0,y:0,scale:0.8,opacity:0},{x:0,y:40,scale:0.95,opacity:0}];
+        let idx = 0;
+        setInterval(()=>{
+            let e = effectArr[idx % effectArr.length];
+            idx++;
+            img.style.opacity = e.opacity;
+            img.style.transform = `translate(${e.x}px,${e.y}px) scale(${e.scale})`;
+            setTimeout(()=>{
+                num = (num+1) % totalImg;
+                img.src = `${imgList[num]}.webp`;
+                pageNum.innerText = `${num+1}/${totalImg}`;
+                img.style.opacity = 1;
+                img.style.transform = `translate(0,0) scale(1)`;
+            },700);
+        },3500);
+    }
+}
+</script>
+</body>
+</html>
